@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b16">
+<title>AI LIVE STUDIO</title>
+<style>
+:root{--bg:#090b16;--panel:#121629;--panel2:#191f37;--line:#29304c;--text:#f4f5ff;--muted:#9ba3c4;--purple:#9b7bff;--blue:#54c7ff;--green:#48dfac;--pink:#ff78c8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#292052 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090b16eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--purple),var(--blue));display:grid;place-items:center;font-size:19px}.status{font-size:11px;color:var(--green);border:1px solid #286b5b;background:#102a28;padding:5px 9px;border-radius:30px}
+main{max-width:1100px;margin:auto;padding:15px;display:grid;gap:14px}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--blue);font-weight:800}.muted{color:var(--muted)}h1{font-size:23px;margin:3px 0 0}h2{font-size:15px;margin:0 0 12px}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr);gap:14px}.panel{background:linear-gradient(160deg,#171c32,#101426);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0;box-shadow:0 12px 35px #0003}
+.avatar-stage{min-height:290px;border-radius:14px;overflow:hidden;position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 65%,#42317b 0,#1d2450 32%,#11182c 70%);border:1px solid #39345e}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#fff9 1px,transparent 1px);background-size:37px 37px;opacity:.24}
+.avatar{position:relative;width:154px;height:190px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 0 22px #9b7bff77);animation:float 3s ease-in-out infinite}
+.hair{width:116px;height:92px;border-radius:52% 52% 35% 35%;background:linear-gradient(120deg,#241d42,#090d20);position:absolute;top:9px;z-index:2}
+.face{position:absolute;top:28px;width:91px;height:105px;border-radius:46% 46% 48% 48%;background:linear-gradient(130deg,#ffd8c6,#d99bb4);z-index:3;box-shadow:inset -9px -4px 15px #a75e7a33}
+.fringe{position:absolute;top:24px;width:95px;height:43px;background:#171329;border-radius:60% 55% 35% 25%;z-index:4;clip-path:polygon(0 0,100% 0,91% 66%,75% 45%,62% 100%,49% 53%,34% 94%,20% 49%,7% 75%)}
+.eye{position:absolute;top:69px;width:8px;height:5px;border-radius:50%;background:#29203c;z-index:5}.eye.left{left:48px}.eye.right{right:48px}
+.smile{position:absolute;top:91px;width:17px;height:8px;border-bottom:2px solid #a94f76;border-radius:50%;z-index:5}
+.body-avatar{position:absolute;top:125px;width:132px;height:75px;border-radius:55% 55% 10px 10px;background:linear-gradient(120deg,#8e6bff,#344f9c);z-index:1}
+.avatar-name{position:absolute;bottom:12px;z-index:4;background:#0b1025c9;border:1px solid #555184;padding:6px 12px;border-radius:20px;font-size:11px}
+.speech{margin-top:10px;background:#211b3d;border:1px solid #4b3c7d;padding:10px 12px;border-radius:12px;color:#e8ddff;font-size:12px;min-height:42px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:#0e1325;border:1px solid var(--line);border-radius:12px;padding:10px}.metric b{display:block;font-size:19px}.metric span{font-size:10px;color:var(--muted)}
+.chat-list{height:225px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:3px}.msg{background:#0d1223;border:1px solid #222b46;padding:8px 10px;border-radius:11px;font-size:12px}.msg b{color:#a994ff}.msg.ai{border-color:#51417d;background:#211b38}.msg .tag{font-size:9px;color:var(--blue);margin-left:5px}
+input{width:100%;min-width:0;background:#0b1020;color:white;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;outline:none}input:focus{border-color:var(--purple)}button{border:0;border-radius:10px;padding:10px 12px;background:linear-gradient(110deg,#8065ed,#477edc);color:white;font-weight:700;font-size:12px;cursor:pointer}button.secondary{background:#222943;border:1px solid #343e60}button.green{background:linear-gradient(110deg,#168f78,#28b78e)}button.pink{background:linear-gradient(110deg,#c54b9b,#865ce5)}button:active{transform:scale(.98)}.row{display:flex;gap:8px;align-items:center}.row input{flex:1}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.section{margin-top:14px}.gamebox{background:#0d1327;border:1px solid #2c3655;border-radius:13px;padding:12px}.gamequestion{font-weight:700;margin:5px 0 10px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:7px}.answers button{background:#222b49;border:1px solid #394568}.answers button:disabled{opacity:.6}.small{font-size:10px;color:var(--muted)}.switchrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #252d47}.switchrow:last-child{border:0}.switch{accent-color:#987cff;width:18px;height:18px}
+footer{text-align:center;color:#707998;font-size:10px;padding:5px 15px 25px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(max-width:700px){main{padding:12px}.layout{grid-template-columns:1fr}.avatar-stage{min-height:270px}.chat-list{height:190px}h1{font-size:20px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">✦</div><div>AI LIVE STUDIO<div class="small">HYBRID STREAM CONTROL</div></div></div><div class="status">● DEMO MODE</div></header>
+<main>
+ <div class="topline"><div><div class="eyebrow">CREATOR DASHBOARD</div><h1>Studio Overview</h1><div class="small">Kontrol avatar, komentar, dan permainan live.</div></div><button class="secondary" id="resetBtn">↻ Reset demo</button></div>
+ <div class="layout">
+  <section class="panel">
+   <h2>Virtual Host</h2>
+   <div class="avatar-stage"><div class="stars"></div><div class="avatar" id="avatar"><div class="hair"></div><div class="face"></div><div class="fringe"></div><div class="eye left"></div><div class="eye right"></div><div class="smile"></div><div class="body-avatar"></div></div><div class="avatar-name">✦ AGUS · AI HOST</div></div>
+   <div class="speech" id="speech">Halo bro! Gue AGUS. Yuk ngobrol, seru-seruan, dan main bareng! 👋</div>
+   <div class="metrics"><div class="metric"><b id="viewerCount">128</b><span>Penonton demo</span></div><div class="metric"><b id="commentCount">0</b><span>Komentar</span></div><div class="metric"><b id="scoreCount">0</b><span>Skor kuis</span></div></div>
+   <div class="controls"><button id="speakBtn" class="green">▶ Bicara</button><button id="giftBtn" class="pink">🎁 Simulasi gift</button><button id="waveBtn" class="secondary">👋 Sapa penonton</button></div>
+   <div class="section"><h2>Pengaturan host</h2><div class="switchrow"><span>AI auto-reply komentar</span><input class="switch" id="autoReply" type="checkbox" checked></div><div class="switchrow"><span>Suara AI (TTS)</span><input class="switch" id="voiceOn" type="checkbox" checked></div><div class="switchrow"><span>Mode kuis otomatis</span><input class="switch" id="quizOn" type="checkbox" checked></div>
+    <div class="section"><h2>🧠 Sambungkan otak AI AGUS</h2>
+      <label class="small" for="supabaseUrl">Supabase Project URL</label><input id="supabaseUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
+      <label class="small" for="supabaseAnon" style="display:block;margin-top:8px">Supabase anon / publishable key</label><input id="supabaseAnon" placeholder="Tempel anon key di sini" autocomplete="off">
+      <div class="controls"><button id="saveConfig" class="green">Simpan koneksi</button><button id="testAI" class="secondary">Tes AI</button></div>
+      <div class="small" id="aiStatus" style="margin-top:8px">Belum tersambung · mode demo masih aktif.</div>
+      <div class="small" style="margin-top:6px">Jangan masukkan Gemini API key di sini. Gemini key disimpan sebagai Secret di Supabase.</div>
+    </div></div>
+  </section>
+  <section class="panel">
+   <h2>Live Chat <span class="small">· komentar uji / AI</span></h2>
+   <div class="chat-list" id="chatList"><div class="msg"><b>@nanda</b> Halo kak Agus!</div><div class="msg"><b>@rizky</b> Main kuis dong!</div><div class="msg"><b>@dina</b> Salam dari Bandung 👋</div></div>
+   <div class="row" style="margin-top:10px"><input id="commentInput" placeholder="Coba ketik komentar..." maxlength="180"><button id="sendBtn">Kirim</button></div>
+   <div class="small" style="margin-top:6px">Komentar yang diketik di sini adalah uji lokal. Integrasi TikTok LIVE memerlukan konektor terpisah.</div>
+   <div class="section"><h2>Interactive Game</h2><div class="gamebox"><div class="eyebrow">QUICK QUIZ</div><div class="gamequestion" id="question">Apa ibu kota Indonesia?</div><div class="answers" id="answers"><button data-answer="Jakarta">Jakarta</button><button data-answer="Bandung">Bandung</button><button data-answer="Surabaya">Surabaya</button><button data-answer="Medan">Medan</button></div><div class="small" id="gameFeedback" style="margin-top:9px">Pilih jawaban untuk mencoba kuis.</div><div class="controls"><button class="secondary" id="nextQuiz">Pertanyaan berikutnya</button><button class="secondary" id="newGame">Acak pertanyaan</button></div></div></div>
+   <div class="section"><h2>Event simulator</h2><div class="controls"><button class="secondary" id="fakeComment">💬 Komentar acak</button><button class="secondary" id="fakeFollow">＋ Follow</button><button class="secondary" id="fakeLike">♥ Like</button></div><div class="small" style="margin-top:8px">Simulator untuk menguji respons dashboard sebelum integrasi konektor live.</div></div>
+  </section>
+ </div>
+</main>
+<footer>AI LIVE STUDIO · Tahap 2 · AI Brain melalui Supabase · Belum terhubung ke TikTok LIVE</footer>
+<script>
+const $=id=>document.getElementById(id);
+let comments=0,score=0,quizIndex=0;
+const quizzes=[
+ {q:"Apa ibu kota Indonesia?",a:["Jakarta","Bandung","Surabaya","Medan"],correct:"Jakarta",why:"Jakarta merupakan ibu kota Indonesia saat ini."},
+ {q:"Planet yang dikenal sebagai Planet Merah adalah?",a:["Venus","Mars","Jupiter","Saturnus"],correct:"Mars",why:"Mars tampak kemerahan karena mineral besi teroksidasi di permukaannya."},
+ {q:"Hasil dari 8 × 7 adalah?",a:["54","56","64","48"],correct:"56",why:"Delapan dikali tujuh sama dengan 56."},
+ {q:"Hewan mamalia terbesar di dunia adalah?",a:["Gajah Afrika","Paus biru","Jerapah","Hiu paus"],correct:"Paus biru",why:"Paus biru adalah mamalia sekaligus hewan terbesar yang diketahui."}
+];
+function say(text){$("speech").textContent=text;if($("voiceOn").checked&&"speechSynthesis"in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang="id-ID";u.rate=1.06;u.pitch=0.88;const voices=speechSynthesis.getVoices();const indo=voices.filter(v=>/^id(-|_)?ID$/i.test(v.lang)||/indonesia/i.test(v.lang));if(indo.length){const maleHint=indo.find(v=>/male|andrew|david|guy|indra|ardi|andika/i.test(v.name));u.voice=maleHint||indo[0]}speechSynthesis.speak(u)}}
+function addMessage(name,text,isAI=false){let el=document.createElement("div");el.className="msg"+(isAI?" ai":"");let b=document.createElement("b");b.textContent=name;el.append(b,document.createTextNode(" "+text));if(isAI){let tag=document.createElement("span");tag.className="tag";tag.textContent="AI";el.append(tag)}$("chatList").append(el);$("chatList").scrollTop=$("chatList").scrollHeight;comments++;$("commentCount").textContent=comments}
+const chatHistory=[];
+function localReply(text){let t=text.toLowerCase(),answer="Makasih sudah mampir, bro! Senang kamu ikut meramaikan live ini 😎";if(t.includes("halo")||t.includes("hai"))answer="Woii halo juga! Selamat datang, santai aja di sini 😁";else if(t.includes("nama"))answer="Kenalin, gue AGUS, host virtual yang bakal nemenin live ini!";else if(t.includes("kuis")||t.includes("game"))answer="Gas ikut kuis! Pilih jawaban di panel Interactive Game, ya!";else if(t.includes("gift"))answer="Waduh, makasih banyak gift-nya! Rezeki lu lancar terus, bro! 🎁";else if(t.includes("asal"))answer="Yang nonton dari mana nih? Drop kota kalian di chat!";return answer}
+async function askAgus(text){const base=(localStorage.getItem("agus_supabase_url")||"").replace(/\/$/,"");const key=localStorage.getItem("agus_supabase_anon")||"";if(!base||!key)return localReply(text);const res=await fetch(base+"/functions/v1/agus-chat",{method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},body:JSON.stringify({message:text,history:chatHistory.slice(-8)})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||data.message||("HTTP "+res.status));const answer=String(data.reply||"").trim();if(!answer)throw new Error("AI tidak mengirim jawaban.");chatHistory.push({role:"user",text},{role:"model",text:answer});return answer}
+async function reply(text){try{const answer=await askAgus(text);addMessage("✦ AGUS",answer,true);say(answer)}catch(err){const fallback=localReply(text);addMessage("✦ AGUS",fallback+" (AI sedang bermasalah)",true);say(fallback);$("aiStatus").textContent="Koneksi AI gagal: "+err.message}}
+async function send(){let v=$("commentInput").value.trim();if(!v)return;addMessage("@kamu",v);$("commentInput").value="";if($("autoReply").checked)await reply(v)}
+function renderQuiz(){let q=quizzes[quizIndex%quizzes.length];$("question").textContent=q.q;$("gameFeedback").textContent="Pilih jawabanmu!";$("answers").innerHTML="";q.a.forEach(a=>{let b=document.createElement("button");b.textContent=a;b.onclick=()=>{[...$("answers").children].forEach(x=>x.disabled=true);if(a===q.correct){score++;$("scoreCount").textContent=score;$("gameFeedback").textContent="Benar! "+q.why;say("Jawaban benar! "+q.why)}else{$("gameFeedback").textContent="Belum tepat. "+q.why;say("Belum tepat. "+q.why)}};$("answers").append(b)})}
+$("sendBtn").onclick=send;$("commentInput").addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+$("speakBtn").onclick=()=>say("Halo semuanya! Aku Agus, host virtual kalian. Tulis pertanyaan atau ikuti kuis bersama kita!");
+$("waveBtn").onclick=()=>{let t="Hai semuanya! Terima kasih sudah hadir. Jangan lupa ikut ngobrol dan main kuis ya!";addMessage("✦ AGUS",t,true);say(t)};
+$("giftBtn").onclick=()=>{addMessage("🎁 EVENT","Seseorang mengirim gift (simulasi)!");say("Waaah, terima kasih untuk gift-nya! Kamu luar biasa!");};
+$("fakeComment").onclick=()=>{let samples=["Agus, sapa aku dong!","Kuis lagi yuk!","Aku nonton dari Jakarta","Agus lucu banget","Apa kabar hari ini?"];let v=samples[Math.floor(Math.random()*samples.length)];addMessage("@viewer"+Math.ceil(Math.random()*99),v);if($("autoReply").checked)setTimeout(()=>reply(v),350)};
+$("fakeFollow").onclick=()=>{addMessage("✦ EVENT","Penonton baru mengikuti akun (simulasi).");say("Terima kasih sudah follow! Selamat bergabung!")};
+$("fakeLike").onclick=()=>{addMessage("♥ EVENT","Penonton mengirim like (simulasi).");$("viewerCount").textContent=Number($("viewerCount").textContent)+1};
+$("nextQuiz").onclick=()=>{quizIndex++;renderQuiz()};$("newGame").onclick=()=>{quizIndex=Math.floor(Math.random()*quizzes.length);renderQuiz()};
+function loadConfig(){ $("supabaseUrl").value=localStorage.getItem("agus_supabase_url")||"";$("supabaseAnon").value=localStorage.getItem("agus_supabase_anon")||"";if($("supabaseUrl").value&&$("supabaseAnon").value)$("aiStatus").textContent="Konfigurasi tersimpan. Tekan Tes AI untuk memeriksa." }
+$("saveConfig").onclick=()=>{const url=$("supabaseUrl").value.trim().replace(/\/$/,"");const key=$("supabaseAnon").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){$("aiStatus").textContent="Periksa Project URL dan anon key.";return}localStorage.setItem("agus_supabase_url",url);localStorage.setItem("agus_supabase_anon",key);$("aiStatus").textContent="Konfigurasi disimpan di perangkat ini. Sekarang tes AI."};
+$("testAI").onclick=async()=>{try{$("aiStatus").textContent="Menghubungi AGUS AI...";const answer=await askAgus("Perkenalkan dirimu dalam satu kalimat singkat.");$("aiStatus").textContent="Terhubung! AGUS menjawab: "+answer;say(answer)}catch(e){$("aiStatus").textContent="Tes gagal: "+e.message}};
+loadConfig();
+
+$("resetBtn").onclick=()=>{comments=0;score=0;$("commentCount").textContent="0";$("scoreCount").textContent="0";$("viewerCount").textContent="128";$("chatList").innerHTML="";say("Demo direset. Halo, kita mulai lagi!");quizIndex=0;renderQuiz()};
+renderQuiz();
+</script>
+</body>
+</html>
