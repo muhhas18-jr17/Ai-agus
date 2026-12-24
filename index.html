@@ -94,6 +94,41 @@ loadConfig();
 
 $("resetBtn").onclick=()=>{comments=0;score=0;$("commentCount").textContent="0";$("scoreCount").textContent="0";$("viewerCount").textContent="128";$("chatList").innerHTML="";say("Demo direset. Halo, kita mulai lagi!");quizIndex=0;renderQuiz()};
 renderQuiz();
+ 
+function agusSpeak(text) {
+  if (!("speechSynthesis" in window)) {
+    console.log("Browser tidak mendukung suara.");
+    return;
+  }
+
+  // Hentikan ucapan sebelumnya
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.lang = "id-ID";
+  speech.rate = 1.08;
+  speech.pitch = 0.90;
+  speech.volume = 1;
+
+  const voices = speechSynthesis.getVoices();
+
+  const indoVoice = voices.find(
+    voice => voice.lang.toLowerCase().startsWith("id")
+  );
+
+  if (indoVoice) {
+    speech.voice = indoVoice;
+  }
+
+  speechSynthesis.speak(speech);
+}
+
+// Menghentikan suara AGUS
+function agusStopVoice() {
+  speechSynthesis.cancel();
+}
+ 
 </script>
 </body>
 </html>
