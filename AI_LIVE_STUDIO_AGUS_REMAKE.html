@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b16">
+<title>AI LIVE STUDIO AGUS</title>
+<style>
+:root{--bg:#090b16;--panel:#121629;--panel2:#191f37;--line:#29304c;--text:#eef1ff;--muted:#9aa4c5;--blue:#5b8cff;--purple:#9b6cff;--green:#38d99b;--red:#ff657d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#1c2450 0,transparent 38%),var(--bg);color:var(--text);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;color:white;background:linear-gradient(135deg,var(--blue),var(--purple));font-weight:700;cursor:pointer}button.secondary{background:#252d4a;border:1px solid var(--line)}button.danger{background:#61283b}button:disabled{opacity:.45}
+header{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0b0e1ddd;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{font-size:17px;font-weight:900;letter-spacing:.5px}.brand span{color:#9c83ff}.statuspill{font-size:11px;color:#b9c4e7;border:1px solid var(--line);padding:6px 9px;border-radius:30px}
+main{max-width:1150px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:14px}
+.panel{background:linear-gradient(160deg,#151b31,#101426);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 35px #0003}.panelhead{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panelhead h2{font-size:14px;margin:0}.muted{color:var(--muted);font-size:12px}
+.avatarbox{height:470px;position:relative;background:radial-gradient(ellipse at 50% 35%,#30396d,#11162a 65%,#090b16);overflow:hidden}
+#agus3dCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#agus3dLoading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#c8d1f7;background:#0b1025aa;z-index:2}
+.loader{width:32px;height:32px;border:3px solid #ffffff30;border-top-color:#9d82ff;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
+.avatarstatus{position:absolute;left:12px;bottom:12px;padding:7px 10px;background:#080b18cc;border:1px solid #ffffff20;border-radius:20px;font-size:11px;color:#d8def7;z-index:3}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px}.controls button{flex:1;min-width:100px}
+.section{padding:14px;border-top:1px solid var(--line)}.section h3{margin:0 0 10px;font-size:13px}
+.field{display:grid;gap:6px;margin:9px 0}.field label{font-size:12px;color:var(--muted)}input,textarea{width:100%;background:#0a0f20;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;outline:none}input:focus,textarea:focus{border-color:var(--blue)}textarea{resize:vertical;min-height:64px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.toggle input{width:auto;accent-color:var(--purple)}
+.chatlist{height:290px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}.msg{background:#1a2139;border:1px solid #29314f;padding:9px 11px;border-radius:12px;overflow-wrap:anywhere}.msg strong{display:block;font-size:11px;color:#a99aff;margin-bottom:3px}.msg.ai strong{color:#6eb8ff}.msg.event strong{color:#ffd27b}.chatinput{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px}.chatinput input{min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}.stat{background:#0c1122;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+.quizbox{background:#0c1122;border:1px solid var(--line);border-radius:12px;padding:12px}.quizbox p{margin:0 0 10px}.quizopts{display:grid;grid-template-columns:1fr 1fr;gap:7px}.quizopts button{background:#252d4a}
+footer{text-align:center;color:#657091;font-size:11px;padding:18px}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:10px}.avatarbox{height:430px}header{padding:13px}.brand{font-size:15px}}
+@media(max-width:390px){.avatarbox{height:370px}.controls button{min-width:90px;padding:10px 8px}.stats{gap:5px}}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://esm.sh/three@0.160.0",
+    "three/": "https://esm.sh/three@0.160.0/",
+    "@pixiv/three-vrm": "https://esm.sh/@pixiv/three-vrm@3.3.0?external=three"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="brand">✦ AI LIVE STUDIO <span>AGUS</span></div>
+  <div class="statuspill" id="topStatus">● STUDIO SIAP</div>
+</header>
+
+<main>
+<section class="panel">
+  <div class="panelhead"><h2>HOST VIRTUAL · AGUS 3D</h2><span class="muted" id="agusAvatarStatus">Menyiapkan avatar…</span></div>
+  <div class="avatarbox" id="agus3dCanvas">
+    <div id="agus3dLoading"><div><div class="loader"></div><b>Memuat AGUS 3D…</b><p class="muted">Menghubungkan model avatar</p></div></div>
+  </div>
+  <div class="avatarstatus" id="speech">Halo! Saya AGUS. Selamat datang di live studio!</div>
+  <div class="controls">
+    <button id="speakBtn">▶ Bicara</button>
+    <button class="secondary" id="stopVoiceBtn">■ Stop Suara</button>
+    <button class="secondary" id="waveBtn">👋 Sapa</button>
+    <button class="secondary" id="giftBtn">🎁 Simulasi Gift</button>
+  </div>
+  <div class="section">
+    <h3>Pengaturan AGUS</h3>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="voiceOn" checked> Suara aktif</label>
+      <label class="toggle"><input type="checkbox" id="autoReply" checked> Auto-reply AI</label>
+      <label class="toggle"><input type="checkbox" id="quizOn" checked> Kuis aktif</label>
+    </div>
+    <div class="field"><label>Kalimat yang akan diucapkan AGUS</label><textarea id="speakText">Halo semuanya! Terima kasih sudah hadir di live studio AGUS. Yuk ngobrol bersama!</textarea></div>
+  </div>
+  <div class="section">
+    <h3>Koneksi Supabase</h3>
+    <div class="field"><label>Supabase Project URL</label><input id="supabaseUrl" placeholder="https://project.supabase.co" autocomplete="url"></div>
+    <div class="field"><label>Supabase anon / publishable key</label><input id="supabaseAnon" placeholder="Masukkan anon key" autocomplete="off"></div>
+    <div class="row"><button id="saveConfig">Simpan Koneksi</button><button class="secondary" id="testAI">Tes AI</button></div>
+    <p class="muted" id="aiStatus">Masukkan URL dan anon key Supabase, lalu simpan.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panelhead"><h2>LIVE CHAT & INTERAKSI</h2><span class="statuspill">SIMULASI</span></div>
+  <div class="stats">
+    <div class="stat"><b id="viewerCount">12</b><span>Penonton</span></div>
+    <div class="stat"><b id="likeCount">0</b><span>Like</span></div>
+    <div class="stat"><b id="giftCount">0</b><span>Gift</span></div>
+  </div>
+  <div class="chatlist" id="chatList">
+    <div class="msg"><strong>STUDIO</strong>Live studio AGUS siap digunakan. Kolom chat ini masih simulasi lokal.</div>
+    <div class="msg ai"><strong>AGUS</strong>Halo semuanya! Ada yang ingin ngobrol?</div>
+  </div>
+  <div class="chatinput"><input id="commentInput" placeholder="Tulis komentar…" maxlength="500"><button id="sendBtn">Kirim</button></div>
+  <div class="section">
+    <h3>Simulasi Penonton</h3>
+    <div class="controls" style="padding:0">
+      <button class="secondary" id="followBtn">＋ Follow</button>
+      <button class="secondary" id="likeBtn">♥ Like</button>
+      <button class="secondary" id="randomCommentBtn">💬 Komentar</button>
+    </div>
+  </div>
+  <div class="section">
+    <h3>Kuis Interaktif</h3>
+    <div class="quizbox">
+      <p id="quizQuestion">Tekan tombol untuk memulai kuis bersama AGUS.</p>
+      <div class="quizopts" id="quizOptions"></div>
+      <div class="row" style="margin-top:9px"><button id="startQuiz">Mulai Kuis</button><span class="muted" id="quizStatus">Belum dimulai</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <h3>Event Live</h3>
+    <div class="controls" style="padding:0">
+      <button class="secondary" id="eventWave">👋 Sambut penonton</button>
+      <button class="secondary" id="eventThanks">🙏 Ucapkan terima kasih</button>
+      <button class="danger" id="resetStats">Reset statistik</button>
+    </div>
+  </div>
+</section>
+</main>
+<footer>AI LIVE STUDIO AGUS · Versi remake · TikTok LIVE belum terhubung; interaksi saat ini adalah simulasi.</footer>
+
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
+
+const $ = id => document.getElementById(id);
+const AVATAR_URL = "https://dozskcesimzyqtlphrht.supabase.co/storage/v1/object/public/agus-avatar/avatar.vrm";
+let supabaseUrl = localStorage.getItem("agus_supabase_url") || "";
+let supabaseAnon = localStorage.getItem("agus_supabase_anon") || "";
+$("supabaseUrl").value = supabaseUrl;
+$("supabaseAnon").value = supabaseAnon;
+
+let renderer, scene, camera, clock, vrm;
+let speaking = false, mood = "normal", waveClock = 0, blinkClock = 0, blinkValue = 0;
+let audio = null, audioUrl = null, voiceRequest = 0;
+let history = [];
+let viewers = 12, likes = 0, gifts = 0;
+let quizIndex = -1;
+
+function setStatus(text, top = false) {
+  $("aiStatus").textContent = text;
+  if (top) $("topStatus").textContent = text;
+}
+function addMessage(name, text, type = "") {
+  const item = document.createElement("div");
+  item.className = "msg " + type;
+  const strong = document.createElement("strong");
+  strong.textContent = name;
+  const body = document.createElement("div");
+  body.textContent = text;
+  item.append(strong, body);
+  $("chatList").appendChild(item);
+  $("chatList").scrollTop = $("chatList").scrollHeight;
+}
+function setMood(value) {
+  mood = value || "normal";
+  waveClock = 0;
+  if (mood === "waving") setTimeout(() => { if (mood === "waving") mood = "normal"; }, 3500);
+  if (mood === "thankyou") setTimeout(() => { if (mood === "thankyou") mood = "normal"; }, 3000);
+}
+function setSpeaking(value) {
+  speaking = !!value;
+  window.agus3D?.setSpeaking(speaking);
+}
+function stopVoice() {
+  voiceRequest++;
+  if (audio) { audio.pause(); audio.currentTime = 0; audio = null; }
+  if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
+  setSpeaking(false);
+  setStatus("Suara dihentikan.");
+}
+async function say(text) {
+  $("speech").textContent = text;
+  if (!$("voiceOn").checked) { setStatus("Suara AGUS sedang nonaktif."); return; }
+  if (!supabaseUrl || !supabaseAnon) { setStatus("Simpan URL dan anon key Supabase terlebih dahulu."); return; }
+  stopVoice();
+  const requestId = ++voiceRequest;
+  setStatus("AGUS sedang menyiapkan suara ElevenLabs…");
+  try {
+    const response = await fetch(supabaseUrl.replace(/\/+$/,"") + "/functions/v1/agus-voice", {
+      method: "POST",
+      headers: { "Content-Type":"application/json", "apikey":supabaseAnon, "Authorization":"Bearer "+supabaseAnon },
+      body: JSON.stringify({ text: String(text).slice(0,5000) })
+    });
+    if (!response.ok) {
+      let detail = "HTTP " + response.status;
+      try { const data = await response.json(); detail = data.details || data.error || detail; } catch {}
+      throw new Error(detail);
+    }
+    const blob = await response.blob();
+    if (requestId !== voiceRequest) return;
+    if (!blob.size) throw new Error("Audio kosong.");
+    audioUrl = URL.createObjectURL(blob);
+    audio = new Audio(audioUrl);
+    audio.onplay = () => { if (requestId === voiceRequest) { setSpeaking(true); setStatus("Suara AGUS aktif · ElevenLabs."); } };
+    audio.onended = () => { if (requestId === voiceRequest) { setSpeaking(false); setStatus("Suara selesai."); if(audioUrl) URL.revokeObjectURL(audioUrl); audioUrl=null; } };
+    audio.onerror = () => { if (requestId === voiceRequest) { setSpeaking(false); setStatus("Audio gagal diputar."); } };
+    await audio.play();
+  } catch (error) {
+    if (requestId === voiceRequest) { setSpeaking(false); setStatus("ElevenLabs gagal: " + error.message); }
+    console.error(error);
+  }
+}
+async function askAI(message) {
+  if (!supabaseUrl || !supabaseAnon) throw new Error("Koneksi Supabase belum disimpan.");
+  const response = await fetch(supabaseUrl.replace(/\/+$/,"") + "/functions/v1/agus-chat", {
+    method: "POST",
+    headers: { "Content-Type":"application/json", "apikey":supabaseAnon, "Authorization":"Bearer "+supabaseAnon },
+    body: JSON.stringify({ message, history: history.slice(-12) })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || data.details || ("HTTP " + response.status));
+  const answer = data.reply || data.response || data.text || data.message;
+  if (typeof answer !== "string" || !answer.trim()) throw new Error("Respons AI kosong. Periksa format respons Edge Function agus-chat.");
+  history.push({ role:"user", content:message }, { role:"assistant", content:answer });
+  return answer;
+}
+async function sendComment() {
+  const input = $("commentInput");
+  const message = input.value.trim();
+  if (!message) return;
+  input.value = "";
+  addMessage("PENONTON", message);
+  if (!$("autoReply").checked) return;
+  try {
+    setStatus("AGUS sedang berpikir…");
+    const answer = await askAI(message);
+    addMessage("AGUS", answer, "ai");
+    await say(answer);
+  } catch (error) {
+    addMessage("SISTEM", error.message, "event");
+    setStatus("AI gagal: " + error.message);
+  }
+}
+$("saveConfig").onclick = () => {
+  supabaseUrl = $("supabaseUrl").value.trim().replace(/\/+$/,"");
+  supabaseAnon = $("supabaseAnon").value.trim();
+  localStorage.setItem("agus_supabase_url", supabaseUrl);
+  localStorage.setItem("agus_supabase_anon", supabaseAnon);
+  setStatus("Konfigurasi Supabase tersimpan di perangkat ini.");
+};
+$("testAI").onclick = async () => {
+  try { const answer = await askAI("Perkenalkan dirimu secara singkat dalam bahasa Indonesia."); addMessage("AGUS", answer, "ai"); setStatus("Koneksi Gemini berhasil."); }
+  catch(error) { setStatus("Tes AI gagal: " + error.message); }
+};
+$("sendBtn").onclick = sendComment;
+$("commentInput").addEventListener("keydown", e => { if(e.key==="Enter") sendComment(); });
+$("speakBtn").onclick = () => say($("speakText").value.trim() || "Halo semuanya!");
+$("stopVoiceBtn").onclick = stopVoice;
+$("waveBtn").onclick = () => { const t="Hai semuanya! Terima kasih sudah hadir. Yuk ikut ngobrol bersama AGUS!"; setMood("waving"); addMessage("AGUS",t,"ai"); say(t); };
+$("giftBtn").onclick = () => { gifts++; $("giftCount").textContent=gifts; const t="Waaah, terima kasih untuk gift-nya! Kamu luar biasa!"; setMood("thankyou"); addMessage("EVENT","Seseorang mengirim gift (simulasi)!","event"); addMessage("AGUS",t,"ai"); say(t); };
+$("followBtn").onclick = () => { viewers++; $("viewerCount").textContent=viewers; addMessage("EVENT","Penonton baru mengikuti live (simulasi).","event"); setMood("waving"); say("Terima kasih sudah follow! Selamat datang di live AGUS!"); };
+$("likeBtn").onclick = () => { likes++; $("likeCount").textContent=likes; };
+const sampleComments=["Halo AGUS!","Suaranya bagus!","Salam dari Indonesia!","AGUS lagi bahas apa?","Semangat live-nya!"];
+$("randomCommentBtn").onclick = () => { const text=sampleComments[Math.floor(Math.random()*sampleComments.length)]; addMessage("PENONTON",text); if($("autoReply").checked) $("commentInput").value=text; };
+$("eventWave").onclick = () => { setMood("waving"); const t="Halo penonton yang baru bergabung! Selamat datang di live AGUS!"; addMessage("AGUS",t,"ai"); say(t); };
+$("eventThanks").onclick = () => { setMood("thankyou"); const t="Terima kasih banyak sudah menemani AGUS hari ini!"; addMessage("AGUS",t,"ai"); say(t); };
+$("resetStats").onclick = () => { viewers=12;likes=0;gifts=0;$("viewerCount").textContent=viewers;$("likeCount").textContent=0;$("giftCount").textContent=0; };
+const quiz = [
+ {q:"Apa ibu kota Indonesia?",o:["Jakarta","Bandung","Surabaya","Medan"],a:0},
+ {q:"Planet tempat kita tinggal adalah…",o:["Mars","Bumi","Venus","Jupiter"],a:1},
+ {q:"2 + 5 = …",o:["6","7","8","9"],a:1}
+];
+$("startQuiz").onclick = () => {
+  if (!$("quizOn").checked) { $("quizStatus").textContent="Kuis sedang nonaktif"; return; }
+  quizIndex=(quizIndex+1)%quiz.length;
+  const q=quiz[quizIndex]; $("quizQuestion").textContent=q.q; $("quizOptions").innerHTML="";
+  q.o.forEach((option,i)=>{ const b=document.createElement("button");b.textContent=option;b.onclick=()=>{const ok=i===q.a;$("quizStatus").textContent=ok?"Benar! Hebat!":"Belum tepat, coba lagi.";addMessage("KUIS",ok?"Jawaban benar!":"Jawaban belum tepat.","event");if(ok)say("Betul sekali! Hebat!");};$("quizOptions").appendChild(b); });
+  $("quizStatus").textContent="Pilih jawabanmu.";
+};
+
+/* VRM / THREE.JS */
+async function initAvatar() {
+  const host = $("agus3dCanvas");
+  const loading = $("agus3dLoading");
+  try {
+    const width = Math.max(host.clientWidth, 1), height = Math.max(host.clientHeight, 1);
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(28, width/height, 0.1, 100);
+    camera.position.set(0, 1.35, 3.6);
+    renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(width,height);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000,0);
+    host.insertBefore(renderer.domElement, loading);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x626b91,2.1));
+    const keyLight=new THREE.DirectionalLight(0xffffff,2.0);keyLight.position.set(1,2,3);scene.add(keyLight);
+    const fillLight=new THREE.DirectionalLight(0x809bff,0.8);fillLight.position.set(-2,1,1);scene.add(fillLight);
+    const loader=new GLTFLoader();
+    loader.register(parser=>new VRMLoaderPlugin(parser));
+    const gltf=await loader.loadAsync(AVATAR_URL);
+    vrm=gltf.userData.vrm;
+    if(!vrm) throw new Error("Model terbuka tetapi data VRM tidak ditemukan.");
+    VRMUtils.removeUnnecessaryVertices(gltf.scene);
+    VRMUtils.removeUnnecessaryJoints(gltf.scene);
+    scene.add(vrm.scene);
+    vrm.scene.rotation.y=Math.PI;
+    vrm.scene.position.set(0,-0.12,0);
+    // Framing seluruh badan/half-body yang aman untuk beragam ukuran model.
+    const box=new THREE.Box3().setFromObject(vrm.scene);
+    const size=box.getSize(new THREE.Vector3());
+    const center=box.getCenter(new THREE.Vector3());
+    camera.position.set(center.x, center.y + size.y*0.12, Math.max(2.6,size.y*1.75));
+    camera.lookAt(center.x, center.y+size.y*0.08, center.z);
+    $("agusAvatarStatus").textContent="Avatar aktif";
+    loading.style.display="none";
+    $("topStatus").textContent="● AGUS 3D AKTIF";
+    window.agus3D={setSpeaking:v=>{speaking=!!v;},setMood:v=>{mood=v||"normal";waveClock=0;}};
+    clock=new THREE.Clock();
+    animate();
+  } catch(error) {
+    console.error("Gagal memuat VRM:",error);
+    $("agusAvatarStatus").textContent="Avatar gagal dimuat";
+    loading.innerHTML='<div><b>AGUS 3D belum berhasil dimuat</b><p class="muted"></p><button id="retryAvatar">Coba Muat Ulang</button></div>';
+    loading.querySelector("p").textContent=error.message+" · Periksa koneksi internet dan Console browser.";
+    $("retryAvatar").onclick=()=>{loading.innerHTML='<div><div class="loader"></div><b>Memuat ulang AGUS 3D…</b></div>';initAvatar();};
+    $("topStatus").textContent="● AVATAR ERROR";
+  }
+}
+function bone(name){return vrm?.humanoid?.getNormalizedBoneNode(name)||null;}
+function animate(){
+  requestAnimationFrame(animate);
+  if(!renderer||!scene||!camera||!vrm)return;
+  const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
+  const head=bone("head"), spine=bone("spine");
+  if(head){head.rotation.y=Math.sin(t*.55)*.035;head.rotation.x=(speaking?Math.sin(t*8)*.025:0);}
+  if(spine)spine.rotation.x=Math.sin(t*1.4)*.008;
+  // Gerakan lengan ringan hanya saat event; tidak memaksa pose dasar rig VRM.
+  const left=bone("leftUpperArm"),right=bone("rightUpperArm");
+  const leftFore=bone("leftLowerArm"),rightFore=bone("rightLowerArm");
+  if(mood==="waving"&&right){waveClock+=dt;right.rotation.x+=Math.sin(waveClock*7)*.018;right.rotation.z+=Math.sin(waveClock*7)*.025;}
+  if(mood==="thankyou"&&head)head.rotation.x+=.12;
+  blinkClock+=dt;
+  if(blinkClock>3.8&&blinkValue===0)blinkValue=0.001;
+  if(blinkValue>0){blinkValue+=dt*5;const v=Math.sin(Math.min(blinkValue,1)*Math.PI);try{vrm.expressionManager?.setValue("blink",v);}catch{}if(blinkValue>=1){blinkValue=0;try{vrm.expressionManager?.setValue("blink",0);}catch{}}}
+  try{vrm.expressionManager?.setValue("aa",speaking?(0.12+Math.abs(Math.sin(t*9))*.28):0);}catch{}
+  vrm.update(dt);
+  renderer.render(scene,camera);
+}
+window.addEventListener("resize",()=>{
+  if(!renderer||!camera)return;
+  const w=Math.max($("agus3dCanvas").clientWidth,1),h=Math.max($("agus3dCanvas").clientHeight,1);
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+});
+initAvatar();
+</script>
+</body>
+</html>
