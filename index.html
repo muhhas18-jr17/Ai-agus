@@ -28,25 +28,78 @@ main{max-width:1150px;margin:auto;padding:14px;display:grid;grid-template-column
 footer{text-align:center;color:#657091;font-size:11px;padding:18px}
 @media(max-width:800px){main{grid-template-columns:1fr;padding:10px}.avatarbox{height:430px}header{padding:13px}.brand{font-size:15px}}
 @media(max-width:390px){.avatarbox{height:370px}.controls button{min-width:90px;padding:10px 8px}.stats{gap:5px}}
+
+  
 .avatarbox {
   position: relative;
+  display: block;
   width: 100%;
   height: 470px;
+  min-width: 0;
   overflow: hidden;
   isolation: isolate;
-  contain: layout paint;
+  contain: layout paint size;
+  border-radius: 0 0 16px 16px;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    #30396d,
+    #11162a 65%,
+    #090b16
+  );
 }
 
-.avatarbox > canvas {
+#agus3dCanvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#agus3dCanvas canvas {
   position: absolute !important;
+  display: block !important;
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
   max-width: 100% !important;
   max-height: 100% !important;
-  display: block;
   z-index: 1;
+  pointer-events: none;
 }
+
+#agus3dLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+  color: #c8d1f7;
+  background: #0b1025aa;
+  z-index: 2;
+}
+
+.avatarstatus {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 3;
+}
+
+@media(max-width:800px) {
+  .avatarbox {
+    height: 430px;
+  }
+}
+
+@media(max-width:390px) {
+  .avatarbox {
+    height: 370px;
+  }
+}
+
 </style>
 <script type="importmap">
 {
