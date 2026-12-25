@@ -314,6 +314,30 @@ async function initAvatar() {
     scene.add(vrm.scene);
     vrm.scene.rotation.y=Math.PI;
     vrm.scene.position.set(0,-0.12,0);
+    // POSE AWAL AGUS: TURUNKAN KEDUA TANGAN
+const humanoid = vrm.humanoid;
+
+const leftArm = humanoid.getNormalizedBoneNode("leftUpperArm");
+const rightArm = humanoid.getNormalizedBoneNode("rightUpperArm");
+
+const leftForearm = humanoid.getNormalizedBoneNode("leftLowerArm");
+const rightForearm = humanoid.getNormalizedBoneNode("rightLowerArm");
+
+if (leftArm) {
+  leftArm.rotation.z = 1.15;
+}
+
+if (rightArm) {
+  rightArm.rotation.z = -1.15;
+}
+
+if (leftForearm) {
+  leftForearm.rotation.x = -0.15;
+}
+
+if (rightForearm) {
+  rightForearm.rotation.x = -0.15;
+}
     // Framing seluruh badan/half-body yang aman untuk beragam ukuran model.
     const box=new THREE.Box3().setFromObject(vrm.scene);
     const size=box.getSize(new THREE.Vector3());
