@@ -325,372 +325,295 @@ loadConfig();renderQuiz();
 </script>
 <script type="module">
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
 
-const MODEL_URL = "https://dozskcesimzyqtlphrht.supabase.co/storage/v1/object/public/agus-avatar/avatar.vrm";
-const canvas = document.getElementById("agus3dCanvas");
-const loading = document.getElementById("agus3dLoading");
-const stage = canvas.parentElement;
-let renderer, scene, camera, currentVrm = null, speaking = false, mood = "normal";
-let blinkTimer = 2.5, blinkValue = 0, blinkClosing = false, elapsed = 0;
+const container = document.getElementById("avatar3d");
 
-function showLoading(message){ if(loading) loading.textContent=message; }
-function resize(){
-  if(!renderer || !camera) return;
-  const w=Math.max(1,stage.clientWidth), h=Math.max(1,stage.clientHeight);
-  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+if (!container) {
+  console.error("Elemen avatar3d tidak ditemukan.");
+  throw new Error("Container avatar tidak ditemukan.");
 }
-try {
-  renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.setClearColor(0x000000,0);
-  scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(28,1,0.1,100);
-  camera.position.set(0,1.38,3.25);
-  scene.add(new THREE.HemisphereLight(0xdde7ff,0x45315f,2.0));
-  const keyLight=new THREE.DirectionalLight(0xffffff,2.2); keyLight.position.set(1,2,3); scene.add(keyLight);
-  const fillLight=new THREE.DirectionalLight(0x8b78ff,1.1); fillLight.position.set(-2,1,-2); scene.add(fillLight);
-  resize(); window.addEventListener("resize",resize);
-  const loader=new GLTFLoader();
-  loader.register(parser=>new VRMLoaderPlugin(parser));
-  showLoading("Menghubungkan library 3D dan mengambil model AGUS...");
-  loader.load(MODEL_URL,(gltf)=>{
-    currentVrm=gltf.userData.vrm;
-    if(!currentVrm){showLoading("Model terbuka, tetapi data VRM tidak ditemukan.");return;}
-    VRMUtils.removeUnnecessaryVertices(gltf.scene);
-    VRMUtils.removeUnnecessaryJoints(gltf.scene);
-    currentVrm.scene.rotation.y=Math.PI;
-    currentVrm.scene.position.set(0,-0.05,0);
-    scene.add(currentVrm.scene);
-    camera.lookAt(0,1.22,0);
-    camera.position.set(0,1.38,3.15);
-    if(loading) loading.style.display="none";
-  },(event)=>{
-    if(event.total) showLoading("Memuat AGUS 3D... "+Math.round(event.loaded/event.total*100)+"%");
-  },(error)=>{
-    console.error("Gagal memuat VRM AGUS:",error);
-    const detail = error && error.message ? error.message : "Format file tidak terbaca";
-    showLoading("Model AGUS gagal dibaca: "+detail+". Periksa file VRM dan koneksi.");
-  });
 
-  const clock=new THREE.Clock();
-  function animate(){
-    requestAnimationFrame(animate);
-    const dt=Math.min(clock.getDelta(),0.05); elapsed+=dt;
-    if(currentVrm){
-      currentVrm.update(dt);
-      const head=currentVrm.humanoid?.getNormalizedBoneNode("head");
-      const neck=currentVrm.humanoid?.getNormalizedBoneNode("neck");
-      const spine=currentVrm.humanoid?.getNormalizedBoneNode("spine");
-      if(head){head.rotation.y=Math.sin(elapsed*0.65)*0.07;head.rotation.x=Math.sin(elapsed*0.9)*0.025+(speaking?Math.sin(elapsed*8)*0.018:0);}
-      if(neck) neck.rotation.z=Math.sin(elapsed*0.45)*0.018;
-      if(spine) spine.rotation.x=Math.sin(elapsed*1.1)*0.012;
-      const expressions=currentVrm.expressionManager;
-      if(expressions){
-        blinkTimer-=dt;
-        if(blinkTimer<=0){blinkClosing=true;blinkTimer=0.12;}
-
-import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
-
-const MODEL_URL = "https://dozskcesimzyqtlphrht.supabase.co/storage/v1/object/public/agus-avatar/avatar.vrm";
-const canvas = document.getElementById("agus3dCanvas");
-const loading = document.getElementById("agus3dLoading");
-const stage = canvas.parentElement;
-
-let renderer, scene, camera, currentVrm;
+let renderer, scene, camera, vrm, clock;
+let head, neck, spine;
+let leftUpperArm, rightUpperArm;
+let leftLowerArm, rightLowerArm;
 let speaking = false;
 let mood = "normal";
-let elapsed = 0;
-let blinkTimer = 2.5;
-let blinkValue = 0;
-let blinkClosing = false;
+let blink = 0;
+let blinkTimer = 0;
+let waveTime = 0;
 
-const bones = {};
-const baseRotations = {};
-
-function showLoading(message) {
-  if (loading) loading.textContent = message;
-}
-
-function resize() {
-  if (!renderer || !camera) return;
-  const w = Math.max(1, stage.clientWidth);
-  const h = Math.max(1, stage.clientHeight);
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-}
+const BASE = {};
+const AVATAR_URL =
+  "https://dozskcesimzyqtlphrht.supabase.co/storage/v1/object/public/agus-avatar/avatar.vrm";
 
 function getBone(name) {
-  return currentVrm?.humanoid?.getNormalizedBoneNode(name);
+  return vrm?.humanoid?.getNormalizedBoneNode(name) || null;
 }
 
-function saveBone(name) {
-  const bone = getBone(name);
+function saveBase(bone, key) {
   if (!bone) return;
-  bones[name] = bone;
-  baseRotations[name] = bone.rotation.clone();
+  BASE[key] = {
+    x: bone.rotation.x,
+    y: bone.rotation.y,
+    z: bone.rotation.z
+  };
 }
 
-function armRotation(name, x = 0, y = 0, z = 0) {
-  const bone = bones[name];
-  const base = baseRotations[name];
-  if (!bone || !base) return;
-
+function restoreBone(bone, key) {
+  if (!bone || !BASE[key]) return;
   bone.rotation.set(
-    base.x + x,
-    base.y + y,
-    base.z + z
+    BASE[key].x,
+    BASE[key].y,
+    BASE[key].z
   );
 }
 
 function setupBones() {
-  [
-    "head", "neck", "spine", "chest",
-    "leftUpperArm", "rightUpperArm",
-    "leftLowerArm", "rightLowerArm",
-    "leftHand", "rightHand"
-  ].forEach(saveBone);
+  head = getBone("head");
+  neck = getBone("neck");
+  spine = getBone("spine");
+
+  leftUpperArm = getBone("leftUpperArm");
+  rightUpperArm = getBone("rightUpperArm");
+  leftLowerArm = getBone("leftLowerArm");
+  rightLowerArm = getBone("rightLowerArm");
+
+  saveBase(head, "head");
+  saveBase(neck, "neck");
+  saveBase(spine, "spine");
+  saveBase(leftUpperArm, "leftUpperArm");
+  saveBase(rightUpperArm, "rightUpperArm");
+  saveBase(leftLowerArm, "leftLowerArm");
+  saveBase(rightLowerArm, "rightLowerArm");
+
+  // Turunkan kedua lengan dari pose T menjadi pose santai.
+  if (leftUpperArm) leftUpperArm.rotation.z += 1.15;
+  if (rightUpperArm) rightUpperArm.rotation.z -= 1.15;
+
+  if (leftLowerArm) leftLowerArm.rotation.x -= 0.12;
+  if (rightLowerArm) rightLowerArm.rotation.x -= 0.12;
 }
 
-function updateArms() {
-  const wave = mood === "waving";
-  const thankyou = mood === "thankyou";
-  const excited = mood === "excited";
+function setExpression(name, value) {
+  try {
+    vrm?.expressionManager?.setValue(name, value);
+  } catch (_) {}
+}
 
-  // Posisi dasar: kedua lengan turun santai.
-  let leftZ = 1.15;
-  let rightZ = -1.15;
+function updateAvatar(delta, elapsed) {
+  if (!vrm) return;
 
-  let leftX = 0;
-  let rightX = 0;
+  const breathe = Math.sin(elapsed * 1.5) * 0.012;
 
-  let leftElbow = 0;
-  let rightElbow = 0;
-
-  let leftHand = 0;
-  let rightHand = 0;
-
-  if (speaking && mood === "normal") {
-    const movement = Math.sin(elapsed * 2.8) * 0.10;
-    leftZ += movement;
-    rightZ -= movement;
-    leftX = Math.sin(elapsed * 2) * 0.08;
-    rightX = Math.sin(elapsed * 2 + 1) * 0.08;
+  if (spine) {
+    spine.rotation.x =
+      (BASE.spine?.x || 0) + breathe;
   }
 
-  if (wave) {
-    // Angkat tangan kanan untuk menyapa.
-    rightZ = -0.35;
-    rightX = -0.20;
-    rightElbow = -0.65;
-    rightHand = Math.sin(elapsed * 9) * 0.45;
+  if (head) {
+    const talking = speaking
+      ? Math.sin(elapsed * 8) * 0.025
+      : 0;
+
+    head.rotation.x =
+      (BASE.head?.x || 0) + talking;
+
+    head.rotation.y =
+      (BASE.head?.y || 0) +
+      Math.sin(elapsed * 0.7) * 0.035;
   }
 
-  if (thankyou) {
-    // Kedua lengan diarahkan ke depan untuk gestur terima kasih.
-    leftZ = 0.35;
-    rightZ = -0.35;
-    leftX = -0.55;
-    rightX = -0.55;
-    leftElbow = -0.45;
-    rightElbow = 0.45;
+  if (mood === "waving" && rightUpperArm) {
+    waveTime += delta;
+
+    rightUpperArm.rotation.z =
+      (BASE.rightUpperArm?.z || 0) - 2.0;
+
+    rightUpperArm.rotation.x =
+      (BASE.rightUpperArm?.x || 0) +
+      Math.sin(waveTime * 7) * 0.35;
+
+    if (rightLowerArm) {
+      rightLowerArm.rotation.x =
+        (BASE.rightLowerArm?.x || 0) - 0.65;
+    }
+  } else if (mood === "thankyou") {
+    if (leftUpperArm) {
+      leftUpperArm.rotation.z =
+        (BASE.leftUpperArm?.z || 0) + 0.75;
+      leftUpperArm.rotation.x =
+        (BASE.leftUpperArm?.x || 0) - 0.65;
+    }
+
+    if (rightUpperArm) {
+      rightUpperArm.rotation.z =
+        (BASE.rightUpperArm?.z || 0) - 0.75;
+      rightUpperArm.rotation.x =
+        (BASE.rightUpperArm?.x || 0) - 0.65;
+    }
+
+    if (head) {
+      head.rotation.x =
+        (BASE.head?.x || 0) + 0.18;
+    }
+  } else {
+    restoreBone(leftUpperArm, "leftUpperArm");
+    restoreBone(rightUpperArm, "rightUpperArm");
+    restoreBone(leftLowerArm, "leftLowerArm");
+    restoreBone(rightLowerArm, "rightLowerArm");
+
+    if (leftUpperArm) leftUpperArm.rotation.z += 1.15;
+    if (rightUpperArm) rightUpperArm.rotation.z -= 1.15;
   }
 
-  if (excited) {
-    leftZ = 0.55;
-    rightZ = -0.55;
-    leftX = -0.15;
-    rightX = -0.15;
+  // Kedipan mata.
+  blinkTimer += delta;
+
+  if (blinkTimer > 3.5 && blink === 0) {
+    blink = 1;
+    blinkTimer = 0;
   }
 
-  armRotation("leftUpperArm", leftX, 0, leftZ);
-  armRotation("rightUpperArm", rightX, 0, rightZ);
+  if (blink > 0) {
+    blink += delta * 8;
 
-  armRotation("leftLowerArm", 0, 0, leftElbow);
-  armRotation("rightLowerArm", 0, 0, rightElbow);
+    const value = Math.sin(Math.min(blink, 1) * Math.PI);
+    setExpression("blink", value);
 
-  armRotation("leftHand", 0, 0, leftHand);
-  armRotation("rightHand", 0, 0, rightHand);
+    if (blink >= 1) {
+      blink = 0;
+      setExpression("blink", 0);
+    }
+  }
+
+  // Ekspresi mulut saat berbicara.
+  if (speaking) {
+    const mouth = 0.15 + Math.abs(Math.sin(elapsed * 9)) * 0.35;
+    setExpression("aa", mouth);
+  } else {
+    setExpression("aa", 0);
+  }
+
+  vrm.update(delta);
 }
 
 function animate() {
   requestAnimationFrame(animate);
 
-  const dt = Math.min(clock.getDelta(), 0.05);
-  elapsed += dt;
+  if (!renderer || !scene || !camera) return;
 
-  if (currentVrm) {
-    currentVrm.update(dt);
+  const delta = clock.getDelta();
+  const elapsed = clock.elapsedTime;
 
-    const head = bones.head;
-    const neck = bones.neck;
-    const spine = bones.spine;
-
-    if (head) {
-      const base = baseRotations.head;
-      head.rotation.x = base.x +
-        Math.sin(elapsed * 0.9) * 0.025 +
-        (speaking ? Math.sin(elapsed * 8) * 0.018 : 0);
-      head.rotation.y = base.y + Math.sin(elapsed * 0.65) * 0.07;
-    }
-
-    if (neck) {
-      neck.rotation.z = baseRotations.neck.z +
-        Math.sin(elapsed * 0.45) * 0.018;
-    }
-
-    if (spine) {
-      spine.rotation.x = baseRotations.spine.x +
-        Math.sin(elapsed * 1.1) * 0.012;
-    }
-
-    updateArms();
-
-    const expressions = currentVrm.expressionManager;
-
-    if (expressions) {
-      blinkTimer -= dt;
-
-      if (blinkTimer <= 0) {
-        blinkClosing = true;
-        blinkTimer = 0.12;
-      }
-
-      if (blinkClosing) {
-        blinkValue = Math.min(1, blinkValue + dt * 13);
-
-        if (blinkValue >= 1) {
-          blinkClosing = false;
-          blinkTimer = 2.4 + Math.random() * 2.2;
-        }
-      } else {
-        blinkValue = Math.max(0, blinkValue - dt * 10);
-      }
-
-      expressions.setValue("blink", blinkValue);
-
-      const mouth = speaking
-        ? 0.18 + 0.42 * (0.5 + 0.5 * Math.sin(elapsed * 10.5))
-        : 0;
-
-      expressions.setValue("aa", mouth);
-      expressions.setValue("happy", excited ? 0.75 : 0);
-    }
-
-    const targetY = excited
-      ? -0.05 + Math.sin(elapsed * 8) * 0.025
-      : -0.05 + Math.sin(elapsed * 1.8) * 0.008;
-
-    currentVrm.scene.position.y = targetY;
-  }
-
+  updateAvatar(delta, elapsed);
   renderer.render(scene, camera);
 }
 
-let clock;
+async function init() {
+  try {
+    clock = new THREE.Clock();
 
-try {
-  renderer = new THREE.WebGLRenderer({
-    canvas,
-    alpha: true,
-    antialias: true,
-    powerPreference: "low-power"
-  });
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x090b16);
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x000000, 0);
+    camera = new THREE.PerspectiveCamera(
+      30,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      100
+    );
 
-  scene = new THREE.Scene();
+    camera.position.set(0, 1.35, 3.2);
 
-  camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-  camera.position.set(0, 1.38, 3.25);
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true
+    });
 
-  scene.add(new THREE.HemisphereLight(0xdde7ff, 0x45315f, 2));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, 1.5)
+    );
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-  keyLight.position.set(1, 2, 3);
-  scene.add(keyLight);
+    renderer.setSize(
+      container.clientWidth,
+      container.clientHeight
+    );
 
-  const fillLight = new THREE.DirectionalLight(0x8b78ff, 1.1);
-  fillLight.position.set(-2, 1, -2);
-  scene.add(fillLight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
 
-  resize();
-  window.addEventListener("resize", resize);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x667799, 2));
 
-  const loader = new GLTFLoader();
-  loader.register(parser => new VRMLoaderPlugin(parser));
+    const light = new THREE.DirectionalLight(0xffffff, 2);
+    light.position.set(1, 2, 3);
+    scene.add(light);
 
-  showLoading("Memuat AGUS 3D...");
+    const loader = new GLTFLoader();
+    loader.register(parser => new VRMLoaderPlugin(parser));
 
-  loader.load(
-    MODEL_URL,
-    gltf => {
-      currentVrm = gltf.userData.vrm;
+    const gltf = await loader.loadAsync(AVATAR_URL);
 
-      if (!currentVrm) {
-        showLoading("Data VRM tidak ditemukan.");
-        return;
-      }
+    vrm = gltf.userData.vrm;
 
-      VRMUtils.removeUnnecessaryVertices(gltf.scene);
-      VRMUtils.removeUnnecessaryJoints(gltf.scene);
-
-      currentVrm.scene.rotation.y = Math.PI;
-      currentVrm.scene.position.set(0, -0.05, 0);
-
-      scene.add(currentVrm.scene);
-
-      camera.lookAt(0, 1.22, 0);
-      camera.position.set(0, 1.38, 3.15);
-
-      setupBones();
-
-      if (loading) loading.style.display = "none";
-    },
-    event => {
-      if (event.total) {
-        showLoading("Memuat AGUS... " +
-          Math.round(event.loaded / event.total * 100) + "%");
-      }
-    },
-    error => {
-      console.error("Gagal memuat VRM:", error);
-      showLoading("Model AGUS gagal dimuat. Periksa koneksi.");
+    if (!vrm) {
+      throw new Error("File berhasil dimuat, tetapi VRM tidak ditemukan.");
     }
-  );
 
-  clock = new THREE.Clock();
-  animate();
+    VRMUtils.removeUnnecessaryVertices(gltf.scene);
+    VRMUtils.removeUnnecessaryJoints(gltf.scene);
 
-  window.agus3D = {
-    setSpeaking(value) {
-      speaking = !!value;
-    },
+    scene.add(vrm.scene);
 
-    setMood(value) {
-      mood = value || "normal";
+    vrm.scene.rotation.y = Math.PI;
+    vrm.scene.position.set(0, -0.05, 0);
 
-      const selectedMood = mood;
+    setupBones();
 
-      window.setTimeout(() => {
-        if (mood === selectedMood) {
-          mood = "normal";
-        }
-      }, 2500);
-    }
-  };
+    const height = container.clientHeight;
+    camera.aspect = container.clientWidth / height;
+    camera.updateProjectionMatrix();
 
-} catch (error) {
-  console.error(error);
-  showLoading("WebGL tidak tersedia. Coba gunakan Chrome terbaru.");
+    window.addEventListener("resize", () => {
+      if (!renderer || !camera) return;
+
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    });
+
+    document.getElementById("aiStatus").textContent =
+      "AGUS 3D berhasil dimuat.";
+
+    window.agus3D = {
+      setSpeaking(value) {
+        speaking = Boolean(value);
+      },
+
+      setMood(value) {
+        mood = value || "normal";
+        waveTime = 0;
+      }
+    };
+
+    animate();
+
+  } catch (error) {
+    console.error("AGUS 3D error:", error);
+
+    document.getElementById("aiStatus").textContent =
+      "Gagal memuat AGUS 3D: " + error.message;
+  }
 }
+
+init();
 </script>
+
 </body>
 </html>
